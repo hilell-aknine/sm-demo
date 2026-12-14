@@ -25,7 +25,7 @@
   var LESSON_COLS = 'id,course_id,module_id,slug,title,blurb,duration_sec,sort_order,is_free_preview,workbook_path';
 
   function isLocal() {
-    return w.location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(w.location.hostname);
+    return w.location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|hilell-aknine\.github\.io)$/.test(w.location.hostname);
   }
 
   var readyP = null;
