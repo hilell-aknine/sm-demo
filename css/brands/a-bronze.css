@@ -1,0 +1,7 @@
+/* A4 ברונזה · וריאציה על כיוון A (טיוטה לבחירה, docs/brand-directions-a.html). דורס את sm-tokens.css. */
+:root{
+  --sm-bg:#0F0B08; --sm-surface:#1A1410; --sm-surface-2:#241C16; --sm-line:rgba(255,235,215,.10);
+  --sm-text:#F4ECE2; --sm-text-muted:#B5A898; --sm-text-faint:#978A7B;
+  --sm-accent:#E0782E; --sm-accent-hover:#EE9252; --sm-on-accent:#1C0B00; --sm-second:#7A4B2A;
+  --sm-btn-radius:12px; --sm-photo-tint:#EDCBA9; --sm-logo:vu; --sm-logo-style:contrast;
+}

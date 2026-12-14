@@ -1,0 +1,62 @@
+/*
+ * A2 · גרסת יום (בהירה וצבעונית). אותו ספר מותג: לוגו REC, Karantina + IBM Plex, אדום-כתום לפעולה.
+ * מה משתנה: רקע נייר חם, וצבע לכל קורס (דניאל, זום 06:37: "לכל קורס את העיצוב, את המיתוג שלו").
+ * עמוד הצפייה נשאר כהה, כמו אולם קולנוע (body[data-page="watch"] למטה).
+ * ניגודיות (נמדדה 01.12): טקסט 16.4:1 · משני 6.7:1 · עמום 4.9:1 · אדום-כתום כטקסט 4.7:1 · לבן על צבעי הקורס 5.2-7.2:1.
+ * תצוגה מקומית: ?brand=a-daylight
+ */
+:root{
+  --sm-bg:#F6F1E9; --sm-surface:#FFFFFF; --sm-surface-2:#EFE7DB; --sm-line:rgba(22,19,18,.10);
+  --sm-text:#161312; --sm-text-muted:#5A534D; --sm-text-faint:#6E6760;
+  --sm-accent:#FF5A36; --sm-accent-hover:#FF7A5C; --sm-on-accent:#1C0500; --sm-accent-text:#C8341A;
+  --sm-success:#1A7347;
+  --sm-photo-tint:#FBEDE4;
+  --sm-nav-bg: rgba(246,241,233,.9);
+  --sm-ghost: rgba(22,19,18,.07); --sm-ghost-hover: rgba(22,19,18,.12);
+  --sm-hover: rgba(22,19,18,.04); --sm-track: rgba(22,19,18,.10);
+  --sm-hero-veil: 94%;
+
+  /* צבעי קורס, כהים מספיק לטקסט לבן */
+  --sm-course-0:#C7381A; --sm-course-1:#17715F; --sm-course-2:#5B3FC0; --sm-course-3:#8F5C05; --sm-course-4:#2558C4;
+  /* (הפאנל נצבע ישירות על הכרטיס למטה: משתנה שמוגדר ב-:root לא רואה את --card-color של כל כרטיס) */
+  --sm-card-shade: linear-gradient(0deg, rgba(0,0,0,.30) 0%, transparent 40%);
+  --sm-on-photo-muted:#F6F2EE;
+}
+
+/* כרטיס: תמונה למעלה, פאנל בצבע הקורס למטה */
+.sm-card{ box-shadow:0 14px 34px rgba(22,19,18,.14); }
+.sm-card__body{ padding:16px 18px 18px; background:var(--card-color); }
+.sm-card__bar{ background:rgba(255,255,255,.35); }
+.sm-card__bar span{ background:#FFFFFF; }
+
+/* רצועת המותג: צבעונית */
+.sm-band{ background:linear-gradient(115deg, #C7381A 0%, #5B3FC0 55%, #2558C4 100%); border:0; color:#FFFFFF; }
+.sm-band p{ color:rgba(255,255,255,.88); }
+.sm-band .sm-btn--primary{ background:#FFFFFF; color:#161312; }
+.sm-band .sm-type__caret::after{ background:#FFFFFF; }   /* סמן מכונת הכתיבה: לבן על הרצועה הצבעונית */
+
+/* רשימת שיעורים ופאנלים על נייר */
+.sm-panel{ box-shadow:0 10px 30px rgba(22,19,18,.06); }
+.sm-lesson.is-current a{ background:color-mix(in srgb, var(--sm-accent) 12%, transparent); }
+
+/* עמוד הצפייה נשאר כהה (קולנוע) */
+body[data-page="watch"]{
+  --sm-bg:#0A0A0A; --sm-surface:#151414; --sm-surface-2:#1F1D1D; --sm-line:rgba(255,255,255,.10);
+  --sm-text:#F5F3F1; --sm-text-muted:#AAA5A1; --sm-text-faint:#8C8783; --sm-accent-text:#FF7A5C; --sm-success:#5FD39A;
+  --sm-nav-bg: linear-gradient(180deg, rgba(10,10,10,.92), rgba(10,10,10,.72));
+  --sm-ghost: rgba(255,255,255,.10); --sm-ghost-hover: rgba(255,255,255,.18);
+  --sm-hover: rgba(255,255,255,.04); --sm-track: rgba(255,255,255,.10);
+  background:#0A0A0A; color:#F5F3F1;
+}
+body[data-page="watch"] .sm-panel{ box-shadow:none; }
+
+/* הירו: מעבר חד יותר בין התמונה לנייר (בלי אזור אפור באמצע) */
+:root{ --sm-hero-veil: 100%; --sm-hero-veil-hold: 34%; --sm-hero-veil-end: 54%; }
+/* בטלפון: התמונה למעלה, הטקסט על נייר נקי מתחתיה */
+@media (max-width:700px){
+  body:not([data-page="watch"]) .sm-hero{ display:block; min-height:0; }
+  body:not([data-page="watch"]) .sm-hero__art{ position:relative; inset:auto; z-index:0; aspect-ratio:4/3; background-position:20% center;
+    -webkit-mask-image:linear-gradient(180deg,#000 70%,transparent); mask-image:linear-gradient(180deg,#000 70%,transparent); }
+  body:not([data-page="watch"]) .sm-hero__shade{ display:none; }
+  body:not([data-page="watch"]) .sm-hero__body{ padding-block:8px 40px; }
+}

@@ -1,0 +1,7 @@
+/* A1 שמפניה · וריאציה על כיוון A (טיוטה לבחירה, docs/brand-directions-a.html). דורס את sm-tokens.css. */
+:root{
+  --sm-bg:#0B0A09; --sm-surface:#15130F; --sm-surface-2:#1E1B16; --sm-line:rgba(255,245,225,.10);
+  --sm-text:#F3EEE4; --sm-text-muted:#B4AC9E; --sm-text-faint:#968E80;
+  --sm-accent:#D9B77E; --sm-accent-hover:#E8CB98; --sm-on-accent:#1A1306; --sm-second:#6B5A3C;
+  --sm-btn-radius:4px; --sm-photo-tint:#EADCC6; --sm-logo:needle; --sm-logo-style:light;
+}

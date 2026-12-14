@@ -1,0 +1,70 @@
+/*
+ * ✅ 01.12.2026: הלל בחר בכיוון A2 "און אייר" (docs/brand-images/index.html).
+ * sm-tokens.css — שכבת העיצוב של Sound Master. הקובץ היחיד שמשתנה כשהמיתוג ייסגר.
+ * ============================================================================
+ * זמני (01.12.2026): בהשראת ההיררכיה של MasterClass (כהה, קולנועי, המרצה במרכז),
+ * בלי המותג שלהם. הצבע המדגיש הוא ענבר של מד VU, לא האדום שלהם.
+ * כשדניאל/מעצב יסגרו לוגו וצבעים: מחליפים ערכים כאן בלבד.
+ * ============================================================================
+ */
+:root{
+  /* משטחים */
+  --sm-bg: #0A0A0A;
+  --sm-surface: #151414;
+  --sm-surface-2: #1F1D1D;
+  --sm-line: rgba(255,255,255,.10);
+
+  /* טקסט */
+  --sm-text: #F5F3F1;
+  --sm-text-muted: #AAA5A1;      /* 8.1:1 על --sm-bg */
+  --sm-text-faint: #8C8783;      /* 5.6:1 על --sm-bg, לטקסט משני קטן */
+
+  /* הדגשה */
+  --sm-accent: #FF5A36;           /* אדום-כתום של נורת הקלטה. רק בנקודות פעולה */
+  --sm-accent-hover: #FF7A5C;
+  --sm-on-accent: #1C0500;
+
+  --sm-success: #5FD39A;
+
+  /* טיפוגרפיה · נבחר 01.12.2026 (אפשרות A, "פוסטר קולנוע", docs\font-compare.html).
+     Karantina דחוס: גדלי תצוגה גדולים בערך פי 1.4 מגופן רגיל, וזה מכוון. */
+  --sm-font: 'IBM Plex Sans Hebrew', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sm-display: 'Karantina', 'IBM Plex Sans Hebrew', sans-serif;
+  --sm-display-weight: 700;
+
+  /* צורה ותנועה */
+  --sm-radius: 10px;
+  --sm-radius-lg: 16px;
+  --sm-ease: cubic-bezier(.2,.7,.2,1);
+  --sm-max: 1320px;
+
+  /* זהות (A2 און אייר: לוגו REC). sm-pages.js קורא את --sm-logo / --sm-logo-style ומצייר את הלוגו */
+  --sm-second: #3A3A3A;
+  --sm-btn-radius: 999px;
+  --sm-photo-tint: #F6E6DD;     /* גרייד לתמונות (multiply): חם עדין */
+  --sm-logo: rec;
+  --sm-logo-style: spaced;
+
+  /* משטחי ממשק (הגרסה הבהירה דורסת אותם) */
+  --sm-nav-bg: linear-gradient(180deg, rgba(10,10,10,.92), rgba(10,10,10,.72));
+  --sm-ghost: rgba(255,255,255,.10);
+  --sm-ghost-hover: rgba(255,255,255,.18);
+  --sm-hover: rgba(255,255,255,.04);
+  --sm-track: rgba(255,255,255,.10);
+  --sm-accent-text: var(--sm-accent-hover);   /* האדום-כתום כטקסט (תגיות, כותרת-על) */
+  /* טקסט על תמונה: תמיד בהיר, בכל גרסה */
+  --sm-on-photo: #F5F3F1;
+  --sm-on-photo-muted: #D6D0CA;
+  --sm-card-shade: linear-gradient(0deg, rgba(0,0,0,.88) 8%, rgba(0,0,0,.2) 55%, transparent 80%);
+  /* צבעי קורס: לכל קורס צבע משלו (דניאל, זום 06:37). בכהה הם לא נדלקים */
+  --sm-course-0: #FF5A36;  --sm-course-1: #1F8A7A;  --sm-course-2: #6B4FD1;  --sm-course-3: #E39B1B;  --sm-course-4: #2F6FDB;
+
+  /* שמות שהנגן (css/sm-player.css) והתבנית מצפים להם */
+  --bg-primary: var(--sm-bg);
+  --bg-surface: var(--sm-surface);
+  --text-primary: var(--sm-text);
+  --accent-gold: var(--sm-accent);
+  --accent-gold-hover: var(--sm-accent-hover);
+  --text-on-gold: var(--sm-on-accent);
+  --font-body: var(--sm-font);
+}

@@ -1,0 +1,8 @@
+/* כיוון C · טייפ אנלוגי (טיוטה לבחירה, docs\brand-directions.html). דורס את sm-tokens.css. */
+:root{
+  --sm-bg:#100D0B; --sm-surface:#1A1512; --sm-surface-2:#231C17; --sm-line:rgba(255,240,220,.10);
+  --sm-text:#F1E8DA; --sm-text-muted:#B2A595; --sm-text-faint:#95897A;
+  --sm-accent:#D08A57; --sm-accent-hover:#E2A378; --sm-on-accent:#1A0D04; --sm-second:#6E8B6B;
+  --sm-btn-radius:6px; --sm-photo-tint:#E9C09B;
+  --sm-logo:reel; --sm-logo-style:stacked;
+}

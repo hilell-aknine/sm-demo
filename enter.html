@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <meta charset="UTF-8" />
+  <script src="portal.config.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>כניסה לפורטל</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- מבנה + מיתוג הלקוח (הטוקנים מגיעים משם, אין כאן צבע קשיח) -->
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="brand.css" />
+
+  <!--
+    enter.html — דלת הכניסה היחידה לפורטל.
+    ==========================================================================
+    שני מצבים, לפי PORTAL_CONFIG.auth.loginMode:
+      "email-only" (ברירת מחדל) — מקלידים מייל, ואם הוא ברשימת המורשים נכנסים
+                   מיד. בלי סיסמה ובלי מייל. דורש Edge Function `enter`.
+      "magic-link" — נשלח קישור כניסה חד-פעמי למייל (signInWithOtp).
+    בשני המצבים shouldCreateUser=false: הדף הזה לא יוצר משתמשים. משתמש נוצר
+    רק ע"י אדמין / תהליך רכישה.
+    ==========================================================================
+  -->
+
+  <!-- סדר טעינה חובה: קונפיג → SDK נעוץ → לקוח → שכבת זהות -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-client.js"></script>
+
+  <style>
+    .enter-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;
+      padding:var(--space-6) var(--space-4);}
+    .enter-card{width:100%;max-width:420px;background:var(--bg-surface);
+      border:1px solid var(--border-subtle);border-radius:var(--radius-lg);
+      box-shadow:var(--shadow-md);padding:var(--space-8) var(--space-6);
+      color:var(--text-primary);position:relative;overflow:hidden;}
+    .enter-card::before{content:"";position:absolute;inset-inline:0;top:0;height:3px;
+      background:linear-gradient(90deg,var(--accent-gold-deep),var(--accent-gold),var(--accent-gold-hover));}
+    .enter-mark{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+      margin:0 auto var(--space-4);background:var(--bg-elevated);color:var(--accent-gold-hover);
+      font-family:var(--font-display);font-size:var(--fs-xl);font-weight:700;}
+    .enter-h{font-family:var(--font-display);font-size:var(--fs-2xl);font-weight:700;
+      text-align:center;margin:0 0 var(--space-2);line-height:1.25;}
+    .enter-sub{color:var(--text-muted);text-align:center;font-size:var(--fs-sm);
+      line-height:1.7;margin:0 0 var(--space-6);}
+    .enter-label{display:block;font-size:var(--fs-sm);color:var(--text-muted);margin:0 0 var(--space-2);}
+    .enter-input{width:100%;font:inherit;font-size:var(--fs-base);direction:ltr;text-align:left;
+      padding:14px var(--space-4);border-radius:var(--radius-md);
+      border:1px solid var(--border-subtle);background:var(--bg-primary);color:var(--text-primary);
+      transition:border-color var(--dur-fast) var(--ease-out);}
+    .enter-input::placeholder{color:var(--text-muted);opacity:.7;}
+    .enter-input:focus{outline:none;border-color:var(--accent-gold);}
+    .enter-btn{width:100%;margin-top:var(--space-4);font:inherit;font-weight:700;font-size:var(--fs-base);
+      padding:14px var(--space-4);border:0;border-radius:var(--radius-pill);cursor:pointer;
+      background:var(--accent-gold);color:var(--text-on-gold);
+      transition:background var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out);}
+    .enter-btn:hover{background:var(--accent-gold-hover);}
+    .enter-btn:active{transform:scale(.98);}
+    .enter-btn[disabled]{opacity:.6;cursor:progress;}
+    .enter-msg{min-height:1.6em;margin:var(--space-3) 0 0;font-size:var(--fs-sm);line-height:1.6;text-align:center;}
+    .enter-msg.is-err{color:var(--warning);}
+    .enter-msg.is-ok{color:var(--success);}
+    .enter-note{margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);
+      background:var(--bg-elevated);color:var(--text-primary);font-size:var(--fs-sm);line-height:1.6;}
+    .enter-foot{margin-top:var(--space-6);text-align:center;font-size:var(--fs-xs);color:var(--text-muted);}
+    .enter-foot a{color:var(--accent-gold-hover);}
+    .enter-state[hidden]{display:none !important;}
+    .enter-big-icon{font-size:40px;color:var(--accent-gold-hover);text-align:center;margin-bottom:var(--space-4);}
+  </style>
+</head>
+<body>
+<div class="frame">
+  <div class="atmos" aria-hidden="true">
+    <div class="atmos__base"></div>
+    <div class="atmos__blob atmos__blob--a"></div>
+    <div class="atmos__blob atmos__blob--b"></div>
+    <div class="atmos__grid"></div>
+  </div>
+
+  <main class="enter-wrap">
+    <section class="enter-card" aria-live="polite">
+      <div class="enter-mark" id="enterMark" aria-hidden="true"></div>
+
+      <!-- מצב 1: טופס -->
+      <div class="enter-state" id="stateForm">
+        <h1 class="enter-h" id="enterTitle">כניסה לפורטל</h1>
+        <p class="enter-sub" id="enterSub">מקלידים את המייל שאיתו נרשמתם, ונכנסים.</p>
+        <p class="enter-note" id="enterNote" hidden></p>
+        <form id="enterForm" novalidate>
+          <label class="enter-label" for="enterEmail">כתובת מייל</label>
+          <input class="enter-input" id="enterEmail" type="email" inputmode="email"
+                 autocomplete="email" autocapitalize="off" spellcheck="false"
+                 placeholder="name@example.com" required />
+          <button class="enter-btn" id="enterBtn" type="submit">כניסה</button>
+          <p class="enter-msg" id="enterMsg" role="status"></p>
+        </form>
+      </div>
+
+      <!-- מצב 2: נשלח קישור (magic-link בלבד) -->
+      <div class="enter-state" id="stateSent" hidden>
+        <div class="enter-big-icon"><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i></div>
+        <h1 class="enter-h">קישור כניסה בדרך אליכם</h1>
+        <p class="enter-sub">שלחנו קישור ל-<b id="sentTo" dir="ltr"></b>. פותחים אותו מאותו מכשיר, ונכנסים.
+          לא הגיע תוך דקה? כדאי להציץ בתיקיית הספאם.</p>
+        <button class="enter-btn" id="backBtn" type="button">לנסות מייל אחר</button>
+      </div>
+
+      <!-- מצב 3: נכנסים -->
+      <div class="enter-state" id="stateBusy" hidden>
+        <div class="enter-big-icon"><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i></div>
+        <h1 class="enter-h">רגע, נכנסים...</h1>
+      </div>
+
+      <!-- מצב 4: אין חיבור למסד -->
+      <div class="enter-state" id="stateDown" hidden>
+        <div class="enter-big-icon"><i class="fa-solid fa-plug-circle-xmark" aria-hidden="true"></i></div>
+        <h1 class="enter-h">הכניסה לא זמינה כרגע</h1>
+        <p class="enter-sub" id="downText">המערכת בתחזוקה קצרה. אפשר לנסות שוב בעוד כמה דקות.</p>
+      </div>
+
+      <p class="enter-foot" id="enterFoot"></p>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var CFG = window.PORTAL_CONFIG || {};
+  var AUTH = CFG.auth || {};
+  var MODE = AUTH.loginMode === 'magic-link' ? 'magic-link' : 'email-only';
+  var SB = CFG.supabase || {};
+  var sb = window.sb;
+
+  function $(id) { return document.getElementById(id); }
+  function show(id) {
+    ['stateForm', 'stateSent', 'stateBusy', 'stateDown'].forEach(function (s) { $(s).hidden = s !== id; });
+  }
+  function msg(text, kind) {
+    var el = $('enterMsg');
+    el.textContent = text || '';
+    el.className = 'enter-msg' + (kind ? ' is-' + kind : '');
+  }
+  function note(text) { var n = $('enterNote'); n.textContent = text; n.hidden = !text; }
+
+  /* ---------- מיתוג מהקונפיג ---------- */
+  var portalName = CFG.portalName || 'פורטל הלמידה';
+  document.title = 'כניסה · ' + portalName;
+  $('enterTitle').textContent = 'כניסה ל' + portalName;
+  $('enterMark').textContent = (CFG.ownerName || portalName || ' ').trim().charAt(0);
+  if (MODE === 'magic-link') {
+    $('enterSub').textContent = 'מקלידים את המייל שאיתו נרשמתם, ונשלח אליכם קישור כניסה.';
+    $('enterBtn').textContent = 'שליחת קישור כניסה';
+  }
+  var contact = CFG.contact || {};
+  if (contact.whatsapp || contact.email) {
+    var href = contact.whatsapp
+      ? 'https://wa.me/' + String(contact.whatsapp).replace(/\D/g, '')
+      : 'mailto:' + contact.email;
+    var a = document.createElement('a');
+    a.href = href; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'לדבר איתנו';
+    $('enterFoot').appendChild(document.createTextNode('נתקעתם? '));
+    $('enterFoot').appendChild(a);
+  }
+
+  /* ---------- יעד חזרה: רק נתיב יחסי באותו אתר (לא open-redirect) ---------- */
+  function nextTarget() {
+    var raw = '';
+    try { raw = new URLSearchParams(location.search).get('next') || ''; } catch (_) {}
+    return /^[A-Za-z0-9._~\-]+(\.html)?(\?[^#]*)?$/.test(raw) ? raw : 'index.html';
+  }
+  function go() { location.replace(nextTarget()); }
+
+  /* ---------- הודעות מצב מהכתובת ---------- */
+  var params = new URLSearchParams(location.search);
+  if (params.get('reason') === 'idle') note('נותקתם אחרי זמן ללא פעילות, כדי לשמור על הנתונים. אפשר להיכנס שוב.');
+  var h = location.hash || '';
+  if (/error_code=|error=/.test(h)) {
+    note(/expired/i.test(decodeURIComponent(h))
+      ? 'הקישור פג תוקף או שכבר השתמשו בו. אפשר לבקש קישור חדש.'
+      : 'הקישור לא תקין. אפשר לבקש קישור חדש.');
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+  }
+
+  /* ---------- מצב דמו / אין מסד ---------- */
+  if (CFG.mode === 'demo') {
+    $('downText').textContent = 'זו גרסת הדגמה. אין בה כניסה, הכל פתוח.';
+    show('stateDown');
+    var link = document.createElement('a');
+    link.href = 'index.html'; link.className = 'enter-btn'; link.style.display = 'block';
+    link.style.textAlign = 'center'; link.style.textDecoration = 'none';
+    link.textContent = 'לפורטל';
+    $('stateDown').appendChild(link);
+    return;
+  }
+  if (!sb || !window.PortalAuth) { show('stateDown'); return; }
+
+  /* ---------- כבר מחוברים? (כולל חזרה מקישור קסם) ---------- */
+  var leaving = false;
+  function leaveIfSignedIn(session) {
+    if (session && !leaving) { leaving = true; show('stateBusy'); go(); }
+  }
+  sb.auth.onAuthStateChange(function (event, session) {
+    if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') leaveIfSignedIn(session);
+  });
+  PortalAuth.getSession().then(function (s) { if (s) leaveIfSignedIn(s); else show('stateForm'); });
+
+  /* ---------- שליחה ---------- */
+  function cleanEmail(v) {
+    var s = String(v || '').trim().toLowerCase();
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) && s.length <= 254 ? s : '';
+  }
+
+  function enterEmailOnly(email) {
+    return fetch(SB.url.replace(/\/+$/, '') + '/functions/v1/enter', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SB.anonKey,
+        'Authorization': 'Bearer ' + SB.anonKey
+      },
+      body: JSON.stringify({ email: email })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.status === 429) throw new Error('rate');
+        if (!res.ok) throw new Error('server');
+        if (!data.ok || !data.token_hash) return { approved: false };
+        return sb.auth.verifyOtp({ type: 'magiclink', token_hash: data.token_hash }).then(function (r) {
+          if (r.error || !r.data || !r.data.session) throw new Error('verify');
+          return { approved: true };
+        });
+      });
+    });
+  }
+
+  function sendMagicLink(email) {
+    var back = location.origin + location.pathname + '?next=' + encodeURIComponent(nextTarget());
+    return sb.auth.signInWithOtp({
+      email: email,
+      options: { shouldCreateUser: false, emailRedirectTo: back }
+    }).then(function (r) {
+      // shouldCreateUser=false: מייל לא רשום מחזיר שגיאה. לא חושפים את זה
+      // מעבר להודעה כללית, ומציגים "נשלח" בכל מקרה שאינו תקלה טכנית.
+      if (r.error && r.error.status === 429) throw new Error('rate');
+      return { sent: true };
+    });
+  }
+
+  var busy = false;
+  $('enterForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (busy) return;
+    var email = cleanEmail($('enterEmail').value);
+    if (!email) { msg('נראה שחסר משהו בכתובת המייל.', 'err'); $('enterEmail').focus(); return; }
+
+    busy = true;
+    var btn = $('enterBtn');
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = MODE === 'magic-link' ? 'שולחים...' : 'בודקים...';
+    msg('');
+
+    var task = MODE === 'magic-link' ? sendMagicLink(email) : enterEmailOnly(email);
+    task.then(function (r) {
+      if (MODE === 'magic-link') {
+        $('sentTo').textContent = email;
+        show('stateSent');
+        return;
+      }
+      if (r.approved) { leaving = true; PortalAuth.resetCache(); show('stateBusy'); go(); return; }
+      msg('המייל הזה לא מופיע אצלנו ברשימת הלומדים. כדאי לבדוק שזה המייל שאיתו נרשמתם.', 'err');
+    }).catch(function (err) {
+      msg(err && err.message === 'rate'
+        ? 'היו הרבה ניסיונות ברצף. אפשר לנסות שוב בעוד כמה דקות.'
+        : 'משהו השתבש בדרך. אפשר לנסות שוב בעוד רגע.', 'err');
+    }).then(function () {
+      busy = false;
+      btn.disabled = false;
+      btn.textContent = label;
+    });
+  });
+
+  $('backBtn').addEventListener('click', function () { show('stateForm'); $('enterEmail').focus(); });
+})();
+</script>
+</body>
+</html>

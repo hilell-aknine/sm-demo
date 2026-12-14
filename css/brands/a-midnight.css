@@ -1,0 +1,7 @@
+/* A3 חצות · וריאציה על כיוון A (טיוטה לבחירה, docs/brand-directions-a.html). דורס את sm-tokens.css. */
+:root{
+  --sm-bg:#0A0F1C; --sm-surface:#121A2B; --sm-surface-2:#1A2338; --sm-line:rgba(200,215,255,.10);
+  --sm-text:#EEF1F6; --sm-text-muted:#A3ACBD; --sm-text-faint:#8690A3;
+  --sm-accent:#F2A33A; --sm-accent-hover:#FFB859; --sm-on-accent:#160E02; --sm-second:#2B5C8A;
+  --sm-btn-radius:999px; --sm-photo-tint:#D2DAEE; --sm-logo:vu; --sm-logo-style:spaced;
+}

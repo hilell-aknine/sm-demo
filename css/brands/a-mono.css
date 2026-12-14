@@ -1,0 +1,8 @@
+/* A5 מונוכרום · וריאציה על כיוון A (טיוטה לבחירה, docs/brand-directions-a.html). דורס את sm-tokens.css. */
+:root{
+  --sm-bg:#000000; --sm-surface:#101010; --sm-surface-2:#1A1A1A; --sm-line:rgba(255,255,255,.12);
+  --sm-text:#F4F3EF; --sm-text-muted:#A8A8A8; --sm-text-faint:#8C8C8C;
+  --sm-accent:#EDEBE6; --sm-accent-hover:#FFFFFF; --sm-on-accent:#0A0A0B; --sm-second:#F2A33A;
+  --sm-btn-radius:999px; --sm-photo-tint:#FFFFFF; --sm-photo-filter:grayscale(1) contrast(1.08);
+  --sm-logo-accent:#F2A33A; --sm-logo:vu; --sm-logo-style:spaced;
+}

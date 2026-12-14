@@ -1,0 +1,97 @@
+/*
+ * brand.css — שכבת המיתוג של הלקוח. זה הקובץ היחיד שמשתנה פר-פרוספקט.
+ * ============================================================================
+ * נטען אחרי theme.css (בפורטל) ואחרי admin.css (בדשבורד) ולכן דורס את שניהם.
+ * מה ממלאים כאן: 1) גופנים אמיתיים של המומחה  2) פלטת הצבעים מהאתר שלו.
+ * את הצבעים מחלצים מה-CSS של האתר של הפרוספקט. את הגופנים מקישורי Google Fonts
+ * או מ-@font-face שבאתר שלו. אם אין מיתוג ברור — משאירים את ברירת המחדל.
+ * ============================================================================
+ */
+
+/* ---- 1. גופנים (ברירת מחדל: Frank Ruhl Libre + Heebo — להחליף בגופני המומחה) ---- */
+@font-face{ /* Frank Ruhl Libre · hebrew */
+  font-family:'Frank Ruhl Libre'; font-style:normal; font-weight:100 900; font-display:swap;
+  src:url(https://fonts.gstatic.com/s/frankruhllibre/v23/j8_w6_fAw7jrcalD7oKYNX0QfAnPW7Ll4ajn.woff2) format('woff2');
+  unicode-range:U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face{ /* Frank Ruhl Libre · latin */
+  font-family:'Frank Ruhl Libre'; font-style:normal; font-weight:100 900; font-display:swap;
+  src:url(https://fonts.gstatic.com/s/frankruhllibre/v23/j8_w6_fAw7jrcalD7oKYNX0QfAnPW7Dl4Q.woff2) format('woff2');
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face{ /* Heebo · hebrew */
+  font-family:'Heebo'; font-style:normal; font-weight:100 900; font-display:swap;
+  src:url(https://fonts.gstatic.com/s/heebo/v28/NGS6v5_NC0k9P9H0TbFzsQ.woff2) format('woff2');
+  unicode-range:U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face{ /* Heebo · latin */
+  font-family:'Heebo'; font-style:normal; font-weight:100 900; font-display:swap;
+  src:url(https://fonts.gstatic.com/s/heebo/v28/NGS6v5_NC0k9P9H2TbE.woff2) format('woff2');
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---- 2. טוקנים של הפורטל (דורס את theme.css) ---- */
+:root {
+  /* הצבעים של המומחה. השמות סמנטיים: accent-gold = צבע ההדגשה הראשי,
+     גם אם אצל הלקוח הוא כחול/כתום/ירוק. */
+  --bg-primary: #0E2A2B;         /* רקע העמוד */
+  --bg-surface: #103638;         /* משטחים */
+  --bg-elevated: #14464A;        /* משטחים מורמים */
+  --accent-gold: #E9B949;        /* הדגשה ראשית */
+  --accent-gold-hover: #F2C766;  /* הדגשה בהובר/בהיר */
+  --accent-gold-deep: #B8941F;   /* הדגשה כהה */
+  --text-primary: #F4F1EA;
+  --text-muted: #B7C4C2;
+  --text-on-gold: #1A1205;       /* טקסט על כפתור בצבע ההדגשה */
+
+  /* גופנים — display לכותרות, body לטקסט/UI */
+  --font-display: 'Frank Ruhl Libre', 'Heebo', serif;
+  --font-body: 'Heebo', system-ui, sans-serif;
+}
+
+/* ---- 2ב. טוקני ניגודיות "on-*" (README → "טוקני ניגודיות") ----
+   ברירות המחדל ב-theme.css נגזרות מהטוקנים למעלה. אם שינית רקעים או את צבע ההדגשה,
+   בדוק כל זוג ב-4.5:1 ודרוס כאן לפי הצורך. במותג בהיר — חובה לדרוס את כולם. למשל:
+:root {
+  --on-accent: #1A1205;          טקסט על צבע ההדגשה (מול accent-gold וגם accent-gold-hover)
+  --on-surface: #F4F1EA;         טקסט על המשטחים
+  --on-surface-muted: #B7C4C2;
+  --accent-text: #F2C766;        צבע ההדגשה כטקסט על המשטחים
+  --success-text: #63D6AC;  --danger-text: #F6A5A5;
+  --game-surface: var(--bg-surface);
+  --tabbar-bg: rgba(8,32,38,.55);  --on-tabbar: #B7C4C2;  --on-tabbar-active: #fff;
+}
+   בדיקה: python -I C:\AtomicBusiness\demos\_tools\contrast-check.py <url> <showcaseSlug>
+*/
+
+/* ---- 3. טוקנים של הדשבורד (דורס את admin.css) ---- */
+:root {
+  --petrol: var(--bg-surface);
+  --petrol-deep: var(--bg-primary);
+  --petrol-abyss: #001417;       /* הגוון הכהה ביותר של רקע הלקוח */
+  --gold: var(--accent-gold);
+  --gold-soft: var(--accent-gold-hover);
+  --gold-deep: var(--accent-gold-deep);
+}
+
+/* ---- 4. אופציונלי: כוונון רקע האווירה (atmos) לגווני הלקוח ----
+   ברירת המחדל ב-theme.css היא גוונים חמים-כהים. אם הפלטה של הלקוח שונה מאוד,
+   אפשר לדרוס כאן, למשל:
+.atmos__base{ background:
+  radial-gradient(ellipse at 12% 8%, rgba(233,185,73,.16), transparent 50%),
+  radial-gradient(ellipse at 88% 92%, rgba(47,133,146,.34), transparent 55%),
+  var(--bg-primary); }
+*/
+
+/* ---- 5. אופציונלי: דריסת ההירו וטקסט הכרטיסים הבהירים ----
+   רקע ההירו ב-theme.css נוטה לגוני פטרול. אם פלטת הלקוח שונה, לדרוס כך:
+:root {
+  --text-on-light-strong: #1e1726;
+  --text-on-light-body: #1e1726;
+  --text-on-light-muted: #6b7280;
+}
+.lms-hero{ background:
+  radial-gradient(ellipse at 100% 0%, rgba(R,G,B,.5), transparent 55%),
+  linear-gradient(180deg, <elevated> 0%, <surface> 50%, <primary> 100%) !important; }
+.lms-hero__glow{ background: radial-gradient(circle, rgba(ACCENT,.2), transparent 65%); }
+*/

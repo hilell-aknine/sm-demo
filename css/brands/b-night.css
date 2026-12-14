@@ -1,0 +1,8 @@
+/* כיוון B · אולפן לילה (טיוטה לבחירה, docs\brand-directions.html). דורס את sm-tokens.css. */
+:root{
+  --sm-bg:#07090D; --sm-surface:#10151C; --sm-surface-2:#18202A; --sm-line:rgba(255,255,255,.09);
+  --sm-text:#EEF3F7; --sm-text-muted:#9AA6B2; --sm-text-faint:#7D8A97;
+  --sm-accent:#46D2E6; --sm-accent-hover:#7BE3F1; --sm-on-accent:#03171B; --sm-second:#7A5CFF;
+  --sm-btn-radius:10px; --sm-photo-tint:#9DBFE6;
+  --sm-logo:signal; --sm-logo-style:contrast;
+}

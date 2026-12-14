@@ -1,0 +1,173 @@
+/* sm-ui.css — רכיבי Sound Master (קטלוג, עמוד קורס, צפייה). צבעים רק מ-sm-tokens.css. */
+*,*::before,*::after{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; }
+body{ margin:0; background:var(--sm-bg); color:var(--sm-text); font:400 16px/1.6 var(--sm-font); }
+img{ max-width:100%; display:block; }
+a{ color:inherit; }
+button{ font:inherit; color:inherit; }
+:focus-visible{ outline:3px solid var(--sm-accent); outline-offset:3px; border-radius:6px; }
+.sm-skip{ position:absolute; inset-inline-start:12px; top:-60px; z-index:100; background:var(--sm-accent); color:var(--sm-on-accent);
+  padding:10px 16px; border-radius:8px; font-weight:700; text-decoration:none; }
+.sm-skip:focus{ top:12px; }
+.sm-wrap{ width:100%; max-width:var(--sm-max); margin-inline:auto; padding-inline:20px; }
+@media (min-width:900px){ .sm-wrap{ padding-inline:40px; } }
+.sm-visually-hidden{ position:absolute!important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* ---------- ניווט ---------- */
+.sm-nav{ position:sticky; top:0; z-index:40; background:var(--sm-nav-bg);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid var(--sm-line); }
+.sm-nav__in{ display:flex; align-items:center; gap:24px; height:64px; }
+.sm-logo{ display:inline-flex; align-items:center; gap:10px; text-decoration:none; direction:ltr; white-space:nowrap; min-height:44px; }
+.sm-logo__mark{ width:30px; height:30px; flex:none; color:var(--sm-text); }
+.sm-logo__word{ font-weight:700; letter-spacing:.2em; font-size:14px; }
+.sm-logo__word span{ color:var(--sm-accent); }
+.sm-logo--contrast .sm-logo__word{ font-weight:300; letter-spacing:.06em; font-size:17px; }
+.sm-logo--contrast .sm-logo__word span{ font-weight:700; color:var(--sm-text); }
+.sm-logo--light .sm-logo__word{ font-weight:300; letter-spacing:.34em; font-size:14px; }
+.sm-logo--light .sm-logo__word span{ font-weight:600; }
+.sm-logo--stacked .sm-logo__word{ font-size:11px; line-height:1.1; letter-spacing:.32em; }
+.sm-logo--stacked .sm-logo__word span{ display:block; }
+/* תמונה אמיתית: גרייד בגוון המותג (multiply), כדי שתמונות ממקורות שונים ירגישו סדרה אחת */
+.sm-has-photo{ background-color:var(--sm-photo-tint); background-blend-mode:multiply; filter:var(--sm-photo-filter, none); }
+.sm-nav__links{ display:flex; gap:4px; margin-inline-start:auto; align-items:center; }
+.sm-nav__links a{ text-decoration:none; color:var(--sm-text-muted); font-size:15px; padding:10px 12px; border-radius:8px; min-height:44px; display:inline-flex; align-items:center; }
+.sm-nav__links a:hover,.sm-nav__links a[aria-current="page"]{ color:var(--sm-text); }
+@media (max-width:560px){ .sm-nav__links .sm-hide-sm{ display:none; } }
+
+/* ---------- כפתורים ---------- */
+.sm-btn{ display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:48px; padding:12px 26px;
+  border-radius:var(--sm-btn-radius,999px); border:0; cursor:pointer; text-decoration:none; font-weight:700; font-size:16px;
+  transition:transform .2s var(--sm-ease), background-color .2s; }
+.sm-btn--primary{ background:var(--sm-accent); color:var(--sm-on-accent); }
+.sm-btn--primary:hover{ background:var(--sm-accent-hover); }
+.sm-btn--ghost{ background:var(--sm-ghost); color:var(--sm-text); }
+.sm-btn--ghost:hover{ background:var(--sm-ghost-hover); }
+.sm-btn:active{ transform:scale(.98); }
+.sm-btn svg{ width:18px; height:18px; flex:none; }
+
+/* ---------- הירו ---------- */
+.sm-hero{ position:relative; overflow:hidden; min-height:min(78vh,720px); display:flex; align-items:flex-end; isolation:isolate; }
+.sm-hero__art{ position:absolute; inset:0; z-index:-2; background-size:cover; background-position:center; }
+.sm-hero__shade{ position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(0deg, var(--sm-bg) 2%, color-mix(in srgb, var(--sm-bg) 55%, transparent) 42%, color-mix(in srgb, var(--sm-bg) 15%, transparent) 75%),
+             linear-gradient(270deg, color-mix(in srgb, var(--sm-bg) var(--sm-hero-veil, 85%), transparent) 0%, color-mix(in srgb, var(--sm-bg) var(--sm-hero-veil, 85%), transparent) var(--sm-hero-veil-hold, 0%), transparent var(--sm-hero-veil-end, 60%)); }
+.sm-hero__body{ padding-block:120px 56px; max-width:640px; }
+.sm-eyebrow{ display:inline-block; font-size:13px; font-weight:700; letter-spacing:.14em; color:var(--sm-accent-text, var(--sm-accent)); margin-bottom:14px; }
+.sm-hero__name{ margin:0; font-family:var(--sm-display); font-size:clamp(76px,13vw,160px); line-height:.86; font-weight:var(--sm-display-weight); letter-spacing:0; }
+.sm-hero__title{ margin:14px 0 0; font-size:clamp(18px,2.2vw,24px); font-weight:300; color:var(--sm-text); }
+.sm-hero__desc{ margin:16px 0 0; color:var(--sm-text-muted); max-width:52ch; }
+.sm-hero__meta{ margin-top:14px; color:var(--sm-text-faint); font-size:14px; display:flex; gap:10px; flex-wrap:wrap; }
+.sm-hero__meta span + span::before{ content:"·"; margin-inline-end:10px; }
+.sm-hero__actions{ margin-top:28px; display:flex; gap:12px; flex-wrap:wrap; }
+
+/* אמנות ברירת מחדל כשאין תמונת מרצה: גל קול. צבע הגוון נקבע פר-קורס ב-JS (--hue). */
+.sm-art{ --hue:32; background:
+  radial-gradient(ellipse at 20% 30%, hsla(var(--hue),85%,55%,.35), transparent 55%),
+  radial-gradient(ellipse at 85% 80%, hsla(calc(var(--hue) + 200),60%,40%,.30), transparent 60%),
+  linear-gradient(160deg, hsl(var(--hue),25%,13%), #0A0A0B 70%); }
+.sm-wave{ position:absolute; inset-inline:0; bottom:30%; height:34%; display:flex; align-items:center; justify-content:center; gap:5px; opacity:.32; z-index:-1;
+  -webkit-mask-image:linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); mask-image:linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
+@media (min-width:900px){ .sm-wave{ inset-inline-start:auto; inset-inline-end:4%; width:44%; bottom:26%; height:46%; opacity:.6; } }
+.sm-wave i{ display:block; width:4px; border-radius:4px; background:hsla(var(--hue,32),90%,62%,.9); height:20%;
+  animation:sm-wave 1.8s var(--sm-ease) infinite alternate; }
+@keyframes sm-wave{ to{ height:var(--h,60%); } }
+@media (prefers-reduced-motion:reduce){ .sm-wave i{ animation:none; height:var(--h,40%); } }
+
+/* ---------- שורות וכרטיסים ---------- */
+.sm-section{ padding-block:36px; }
+.sm-section__head{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:18px; }
+.sm-h2{ margin:0; font-family:var(--sm-display); font-size:clamp(38px,4.2vw,52px); line-height:1; font-weight:700; }
+.sm-sub{ margin:0; color:var(--sm-text-muted); }
+
+.sm-row{ display:grid; grid-auto-flow:column; grid-auto-columns:72%; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory;
+  padding-bottom:8px; scrollbar-width:thin; }
+.sm-row > *{ scroll-snap-align:start; }
+@media (min-width:640px){ .sm-row{ grid-auto-columns:42%; } }
+@media (min-width:1000px){ .sm-row{ grid-auto-flow:row; grid-template-columns:repeat(4,1fr); overflow:visible; } }
+
+.sm-card{ position:relative; display:block; aspect-ratio:3/4; border-radius:var(--sm-radius-lg); overflow:hidden; text-decoration:none;
+  background:var(--sm-surface); isolation:isolate; transition:transform .35s var(--sm-ease); }
+.sm-card:hover{ transform:translateY(-4px); }
+.sm-card__art{ position:absolute; inset:0; z-index:-2; background-size:cover; background-position:22% center; transition:transform .6s var(--sm-ease); }
+.sm-card:hover .sm-card__art{ transform:scale(1.04); }
+.sm-card{ color:var(--sm-on-photo); }
+.sm-card::after{ content:""; position:absolute; inset:0; z-index:-1; background:var(--sm-card-shade); }
+/* פאנל צבעוני לכל קורס (נדלק רק כשהטוקן --sm-card-panel מוגדר, למשל בגרסה הבהירה) */
+.sm-card__body{ background:var(--sm-card-panel, transparent); }
+.sm-card__body{ position:absolute; inset-inline:0; bottom:0; padding:18px; }
+.sm-card__name{ margin:0; font-family:var(--sm-display); font-size:clamp(40px,3.6vw,54px); line-height:.92; font-weight:700; }
+.sm-card__title{ margin:6px 0 0; color:var(--sm-on-photo-muted); font-size:15px; line-height:1.4; }
+.sm-card__meta{ margin-top:10px; font-size:13px; color:var(--sm-on-photo-muted); }
+.sm-card__initial{ position:absolute; top:10px; inset-inline-start:16px; font-family:var(--sm-display); font-size:120px; font-weight:700; line-height:1; color:color-mix(in srgb, var(--sm-on-photo) 8%, transparent); }
+.sm-card__bar{ position:absolute; inset-inline:0; bottom:0; height:4px; background:rgba(255,255,255,.18); }
+.sm-card__bar span{ display:block; height:100%; background:var(--sm-accent); }
+
+/* ---------- רצועת מנוי ---------- */
+.sm-band{ margin-block:28px 8px; border-radius:var(--sm-radius-lg); padding:36px 28px; background:
+  radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--sm-accent) 18%, transparent), transparent 60%), var(--sm-surface);
+  border:1px solid var(--sm-line); display:flex; gap:20px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.sm-band h2{ margin:0; font-family:var(--sm-display); font-size:clamp(38px,4.2vw,52px); line-height:1; font-weight:700; }
+.sm-band p{ margin:6px 0 0; color:var(--sm-text-muted); }
+
+/* ---------- עמוד קורס: רשימת שיעורים ---------- */
+.sm-course-grid{ display:grid; gap:40px; }
+@media (min-width:1000px){ .sm-course-grid{ grid-template-columns:minmax(0,1fr) 340px; align-items:start; } }
+.sm-module{ margin-top:28px; }
+.sm-module .sm-module__title{ margin:0 0 10px; font-family:var(--sm-font); line-height:1.4; font-size:14px; letter-spacing:.12em; font-weight:700; color:var(--sm-text-faint); }
+.sm-lessons{ list-style:none; margin:0; padding:0; border-top:1px solid var(--sm-line); }
+.sm-lesson{ border-bottom:1px solid var(--sm-line); }
+.sm-lesson a,.sm-lesson > div{ display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:14px; align-items:center;
+  padding:16px 6px; text-decoration:none; min-height:64px; border-radius:8px; }
+.sm-lesson a:hover{ background:var(--sm-hover); }
+.sm-lesson__n{ font-family:var(--sm-display); font-size:30px; font-weight:700; color:var(--sm-text-faint); text-align:center; font-variant-numeric:tabular-nums; }
+.sm-lesson__t{ margin:0; font-weight:600; }
+.sm-lesson__b{ margin:2px 0 0; font-size:14px; color:var(--sm-text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sm-lesson__end{ display:flex; align-items:center; gap:10px; color:var(--sm-text-faint); font-size:14px; font-variant-numeric:tabular-nums; }
+.sm-lesson__end svg{ width:18px; height:18px; }
+.sm-lesson.is-done .sm-lesson__n{ color:var(--sm-success); }
+.sm-lesson.is-current a{ background:color-mix(in srgb, var(--sm-accent) 10%, transparent); }
+.sm-lesson.is-current .sm-lesson__n{ color:var(--sm-accent); }
+.sm-tag{ font-size:12px; font-weight:700; padding:3px 9px; border-radius:999px; background:color-mix(in srgb, var(--sm-accent) 16%, transparent); color:var(--sm-accent-text, var(--sm-accent-hover)); }
+
+.sm-panel{ background:var(--sm-surface); border:1px solid var(--sm-line); border-radius:var(--sm-radius-lg); padding:24px; }
+.sm-panel > h3{ margin:0 0 6px; font-family:var(--sm-display); font-size:34px; line-height:1; font-weight:700; }
+.sm-panel__list{ margin:14px 0 0; padding:0; list-style:none; display:grid; gap:10px; color:var(--sm-text-muted); font-size:15px; }
+.sm-panel__list li{ display:flex; gap:10px; align-items:center; }
+.sm-panel__list li svg{ width:18px; height:18px; color:var(--sm-accent); flex:none; }
+.sm-panel .sm-btn{ width:100%; margin-top:20px; }
+.sm-progress{ height:6px; border-radius:6px; background:var(--sm-track); overflow:hidden; margin-top:10px; }
+.sm-progress span{ display:block; height:100%; background:var(--sm-accent); }
+
+/* ---------- עמוד צפייה ---------- */
+.sm-watch{ display:grid; gap:28px; padding-block:24px 48px; }
+@media (min-width:1000px){ .sm-watch{ grid-template-columns:minmax(0,1fr) 360px; } }
+.sm-watch__aside{ max-height:none; }
+@media (min-width:1000px){ .sm-watch__aside{ position:sticky; top:84px; max-height:calc(100vh - 100px); overflow:auto; } }
+.sm-watch__title{ margin:18px 0 4px; font-family:var(--sm-display); font-size:clamp(40px,4.4vw,56px); line-height:1; font-weight:700; }
+.sm-watch__nav{ display:flex; gap:12px; flex-wrap:wrap; margin-top:20px; }
+.sm-crumb{ display:inline-flex; align-items:center; gap:6px; color:var(--sm-text-muted); text-decoration:none; font-size:14px; min-height:44px; }
+.sm-crumb:hover{ color:var(--sm-text); }
+.sm-player-placeholder{ aspect-ratio:16/9; border-radius:14px; background:var(--sm-surface); border:1px dashed var(--sm-line);
+  display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; color:var(--sm-text-muted); }
+
+/* ---------- מודאל טריילר ---------- */
+.sm-modal{ border:0; padding:0; background:transparent; width:min(1100px,94vw); max-width:none; }
+.sm-modal::backdrop{ background:rgba(0,0,0,.86); }
+.sm-modal__close{ position:absolute; top:-54px; inset-inline-end:0; width:44px; height:44px; border-radius:50%; border:0;
+  background:rgba(255,255,255,.14); color:#fff; cursor:pointer; display:grid; place-items:center; }
+.sm-modal__close svg{ width:20px; height:20px; }
+.sm-modal__inner{ position:relative; margin-top:56px; }
+
+/* ---------- מצבים ---------- */
+.sm-state{ padding:80px 20px; text-align:center; color:var(--sm-text-muted); }
+.sm-state h1,.sm-state h2{ color:var(--sm-text); margin:0 0 8px; }
+.sm-skel{ background:linear-gradient(90deg, var(--sm-surface) 0%, var(--sm-surface-2) 50%, var(--sm-surface) 100%); background-size:200% 100%;
+  animation:sm-skel 1.4s linear infinite; border-radius:var(--sm-radius-lg); }
+@keyframes sm-skel{ to{ background-position:-200% 0; } }
+@media (prefers-reduced-motion:reduce){ .sm-skel{ animation:none; } .sm-card,.sm-card__art{ transition:none; } }
+
+.sm-demo-ribbon{ background:var(--sm-accent); color:var(--sm-on-accent); text-align:center; font-size:13px; font-weight:700; padding:6px 12px; }
+
+.sm-footer{ border-top:1px solid var(--sm-line); margin-top:48px; padding-block:28px; color:var(--sm-text-faint); font-size:14px; }
+.sm-footer .sm-wrap{ display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.sm-footer a{ color:var(--sm-text-muted); }

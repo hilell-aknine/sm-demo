@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <meta charset="UTF-8" />
+  <script src="portal.config.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- הכותרת נדרסת ב-JS מ-window.CONTENT -->
+  <title>פורטל הלמידה</title>
+  <meta name="description" content="פורטל למידה אישי: שיעורי עומק, מורה AI, חוברות עבודה ותרגול אינטראקטיבי." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+
+  <!-- מבנה (לא נוגעים) ואז מיתוג הלקוח (דורס) -->
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="brand.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/gate.js"></script>
+  <script>PortalGate.guardPage();</script>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="stylesheet" href="/css/install-prompt.css">
+</head>
+<body>
+
+<div class="frame">
+  <!-- אווירת רקע (atmos) -->
+  <div class="atmos" aria-hidden="true">
+    <div class="atmos__base"></div>
+    <div class="atmos__blob atmos__blob--a"></div>
+    <div class="atmos__blob atmos__blob--b"></div>
+    <div class="atmos__blob atmos__blob--c"></div>
+    <div class="atmos__blob atmos__blob--d"></div>
+    <div class="atmos__grid"></div>
+    <div class="atmos__grain"></div>
+  </div>
+
+  <!-- ===== TOP BAR ===== -->
+  <header class="lms-hd">
+    <div class="lms-hd__right">
+      <a class="lms-hd__brand" href="index.html" id="hdBrand" aria-label="לוגו">
+        <span id="hdBrandMark" style="font-family:var(--font-display);color:var(--accent-gold-hover);font-size:1.35rem;font-weight:700;line-height:1;"></span>
+      </a>
+      <div class="lms-hd__course" id="hdCourse">
+        <span class="lms-hd__course-title" id="hdPortalName">פורטל הלמידה</span>
+        <span class="lms-hd__course-pill">
+          <i class="fa-solid fa-circle"></i>
+          <span id="hdName"></span>
+          <b id="hdRole"></b>
+        </span>
+      </div>
+    </div>
+
+    <div class="lms-hd__progress">
+      <div class="lms-hd__progress-bar"><span style="width:0%"></span></div>
+      <div class="lms-hd__progress-label">
+        <b id="hdLessonCount">0</b>
+        <span>שיעורים</span>
+      </div>
+    </div>
+
+    <div class="lms-hd__cta-wrap" id="hdCtaWrap">
+      <span class="lms-hd__cta-eyebrow">מתחילים כאן</span>
+      <button class="lms-hd__cta" id="hdContinueBtn" type="button">
+        <span class="lms-hd__cta-arrow"><i class="fa-solid fa-play"></i></span>
+        <span class="lms-hd__cta-label" id="hdContinueLabel">לשיעור הראשון</span>
+      </button>
+    </div>
+
+    <div class="lms-hd__left">
+      <button class="lms-hd__icon lms-hd__hamburger" type="button" aria-label="תפריט" id="hdHamburger">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <a class="lms-hd__icon" href="#lessonsGrid" aria-label="השיעורים שלי" title="השיעורים שלי"><i class="fa-regular fa-user"></i></a>
+    </div>
+  </header>
+
+  <div class="sb-scrim" id="sbScrim"></div>
+
+  <!-- ===== BODY: SIDEBAR + MAIN ===== -->
+  <div class="lms-body">
+    <aside class="lms-sb" aria-label="ניווט הקורס">
+      <div class="lms-sb-prog">
+        <div class="lms-sb-prog__row">
+          <h3 class="lms-sb-prog__title">שיעורי העומק</h3>
+          <span class="lms-sb-prog__count" id="sbCount"></span>
+        </div>
+        <div class="lms-sb-prog__bar"><span style="width:0%"></span></div>
+        <div class="lms-sb-prog__pct">בחירת שיעור להתחלה</div>
+      </div>
+
+      <label class="lms-sb-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" id="sbSearch" placeholder="חיפוש שיעור..." aria-label="חיפוש שיעור">
+      </label>
+
+      <div class="lms-sb__heading">תוכן הקורס</div>
+
+      <nav class="lms-sb-nav" id="sbNav"></nav>
+    </aside>
+
+    <main class="lms-main">
+      <div class="lms-welcome">
+        <!-- HERO — שיעור ההדגמה -->
+        <section class="lms-hero" aria-label="השיעור הראשון">
+          <div class="lms-hero__glow"></div>
+          <div class="lms-hero__copy">
+            <span class="lms-hero__eyebrow" id="heroEyebrow">ברוכים הבאים לפורטל</span>
+            <h1 class="lms-hero__title" id="heroTitle">טוען…</h1>
+            <p class="lms-hero__sub" id="heroSub">&nbsp;</p>
+            <button class="lms-hero__cta" type="button" id="heroCta">
+              <i class="fa-solid fa-play"></i>
+              <span id="heroCtaText">להתחלת הלמידה</span>
+            </button>
+            <div class="lms-hero__progress">
+              <div class="lms-hero__progress-bar"><span style="width:0%"></span></div>
+              <div class="lms-hero__progress-meta" id="heroProgressMeta"></div>
+            </div>
+          </div>
+          <button class="lms-hero__video" id="heroVideo" type="button" aria-label="הפעלת השיעור">
+            <img id="heroThumb" src="" alt="">
+            <div class="lms-hero__video-scrim"></div>
+            <span class="lms-hero__video-caption" id="heroCaption">השיעור הראשון</span>
+          </button>
+        </section>
+
+        <!-- סטטיסטיקות — מ-CONTENT.stats -->
+        <div class="lms-stats" id="statsRow" style="display:grid"></div>
+
+        <!-- שיעורי העומק ככרטיסים -->
+        <div class="lms-sb__heading" id="lessonsGrid" style="margin-top:.5rem;">שיעורי עומק</div>
+        <div class="lms-res-grid" id="lessonsRow"></div>
+
+        <!-- המשך צפייה — סרטונים אמיתיים מהערוץ (מוסתר אם אין) -->
+        <section class="tpl-section" id="videosSection" hidden>
+          <div class="lms-sb__heading">מהערוץ · המשך צפייה</div>
+          <div class="tpl-videos" id="videosRow"></div>
+        </section>
+
+        <!-- מסלול הקורס המלא — הסילבוס האמיתי (מוסתר אם אין) -->
+        <section class="tpl-section" id="syllabusSection" hidden>
+          <div class="lms-sb__heading" id="syllabusHeading">מסלול הקורס המלא</div>
+          <div class="tpl-syllabus" id="syllabusRow"></div>
+        </section>
+
+        <!-- טעימת מורה AI (מוסתר אם אין) -->
+        <section class="tpl-section" id="mentorSection" hidden>
+          <div class="tpl-mentor">
+            <div class="tpl-mentor__avatar"><i class="fa-solid fa-robot"></i></div>
+            <div class="tpl-mentor__body">
+              <h3 class="tpl-mentor__title" id="mentorTitle"></h3>
+              <p class="tpl-mentor__sub" id="mentorIntro"></p>
+              <div class="tpl-mentor__chips" id="mentorChips"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- המלצות אמיתיות (מוסתר אם אין) -->
+        <section class="tpl-section" id="testimonialsSection" hidden>
+          <div class="lms-sb__heading">מספרים על התהליך</div>
+          <div class="tpl-testimonials" id="testimonialsRow"></div>
+        </section>
+
+        <footer class="tpl-foot">
+          <span>נבנה על ידי <b>מנוע העסק האטומי</b> · פורטל הדגמה</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- ניווט תחתון — מובייל בלבד -->
+  <nav class="lms-bnav" aria-label="ניווט תחתון">
+    <a class="lms-bnav__btn is-active" href="index.html">
+      <i class="fa-solid fa-house"></i>
+      <span>בית</span>
+    </a>
+    <button class="lms-bnav__btn" type="button" id="bnavLessons">
+      <i class="fa-solid fa-list-check"></i>
+      <span>שיעורים</span>
+    </button>
+    <a class="lms-bnav__btn" href="#heroCta">
+      <i class="fa-solid fa-play"></i>
+      <span>התחלה</span>
+    </a>
+  </nav>
+</div>
+
+  <!-- טעינה: content.js → הזרקות → game.js → portal.js -->
+  <script src="content.js"></script>
+  <script src="content-transcripts.js"></script>
+  <script src="content-summaries.js"></script>
+  <script src="content-games.js"></script>
+  <script src="game.js" defer></script>
+  <script src="portal.js" defer></script>
+  <script src="js/submit-lead.js" defer></script>
+  <script src="js/session-guard.js" defer></script>
+  <script src="js/marketing-tools.js" defer></script>
+  <script src="/js/pwa-register.js" defer></script>
+  <script src="/js/install-prompt.js" defer></script>
+</body>
+</html>

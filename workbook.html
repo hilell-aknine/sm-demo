@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <meta charset="UTF-8" />
+  <script src="portal.config.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- הכותרת נדרסת ב-JS מ-window.CONTENT -->
+  <title>חוברת עבודה</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="brand.css" />
+  <style>
+    /* עמוד חוברת: משטח בהיר קריא, מיתוג בטוקנים, ידידותי להדפסה */
+    body { background: var(--bg-primary); }
+    .wb-wrap { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; padding: 1.4rem 1.1rem 3rem; }
+    .wb-top {
+      display: flex; align-items: center; justify-content: space-between; gap: .8rem;
+      margin-bottom: 1.1rem; flex-wrap: wrap;
+    }
+    .wb-back {
+      display: inline-flex; align-items: center; gap: .5rem; color: var(--text-primary);
+      text-decoration: none; font-size: .9rem; opacity: .85; font-family: var(--font-body);
+    }
+    .wb-back:hover { opacity: 1; }
+    .wb-print {
+      display: inline-flex; align-items: center; gap: .55rem; padding: .6rem 1.1rem; border: 0;
+      border-radius: 12px; cursor: pointer; font-family: var(--font-body); font-weight: 700; font-size: .9rem;
+      background: linear-gradient(180deg, var(--accent-gold-hover) 0%, var(--accent-gold) 100%);
+      color: var(--text-on-gold); box-shadow: 0 8px 20px rgba(0,0,0,.25);
+    }
+    .wb-sheet {
+      background: #FDFCF8; color: #1C2528; border-radius: 18px; padding: clamp(1.4rem, 4vw, 2.6rem);
+      box-shadow: 0 24px 60px rgba(0,0,0,.35);
+    }
+    .wb-brandline {
+      display: flex; align-items: center; gap: .7rem; padding-bottom: 1.1rem; margin-bottom: 1.4rem;
+      border-bottom: 3px solid var(--accent-gold);
+    }
+    .wb-mark {
+      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+      background: var(--bg-primary); color: var(--accent-gold-hover);
+      font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; flex: none;
+    }
+    .wb-brandline .who { display: flex; flex-direction: column; }
+    .wb-brandline .who b { font-family: var(--font-display); font-size: 1.05rem; color: #16282C; }
+    .wb-brandline .who span { font-size: .8rem; color: #5A6B6E; }
+    .wb-h1 { font-family: var(--font-display); font-size: clamp(1.5rem, 4.5vw, 2.1rem); margin: 0 0 .4rem; color: #10262B; }
+    .wb-lessonline { color: #5A6B6E; font-size: .92rem; margin: 0 0 1.4rem; }
+    .wb-intro { font-size: 1rem; line-height: 1.75; margin: 0 0 1.8rem; color: #22333B; }
+    .wb-sec { margin: 0 0 2rem; }
+    .wb-sec__head { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
+    .wb-sec__n {
+      width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none;
+      background: var(--accent-gold); color: var(--text-on-gold); font-weight: 800; font-size: .9rem;
+    }
+    .wb-sec__t { font-family: var(--font-display); font-size: 1.2rem; margin: 0; color: #10262B; }
+    .wb-sec__body { font-size: .96rem; line-height: 1.7; color: #2A3A42; margin: 0 0 1rem; }
+    .wb-ex {
+      background: #F4F1E6; border: 1px dashed rgba(0,0,0,.25); border-radius: 14px; padding: 1rem 1.1rem;
+    }
+    .wb-ex__label { display: flex; align-items: center; gap: .5rem; font-weight: 700; font-size: .9rem; color: #6B5410; margin-bottom: .4rem; }
+    .wb-ex__prompt { margin: 0 0 .8rem; font-size: .95rem; color: #22333B; }
+    .wb-ex__line { border-bottom: 1.5px solid rgba(0,0,0,.22); height: 2rem; }
+    .wb-foot {
+      margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgba(0,0,0,.12);
+      display: flex; justify-content: space-between; gap: .8rem; font-size: .78rem; color: #7A8A8D; flex-wrap: wrap;
+    }
+    @media print {
+      body { background: #fff; }
+      .atmos, .wb-top { display: none !important; }
+      .wb-wrap { padding: 0; max-width: none; }
+      .wb-sheet { box-shadow: none; border-radius: 0; }
+      .wb-ex { break-inside: avoid; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/gate.js"></script>
+  <script>PortalGate.guardPage();</script>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="stylesheet" href="/css/install-prompt.css">
+</head>
+<body>
+  <div class="atmos" aria-hidden="true">
+    <div class="atmos__base"></div>
+    <div class="atmos__grid"></div>
+  </div>
+
+  <div class="wb-wrap">
+    <div class="wb-top">
+      <a class="wb-back" id="wbBack" href="index.html"><i class="fa-solid fa-arrow-right"></i> חזרה לשיעור</a>
+      <button class="wb-print" type="button" onclick="window.print()"><i class="fa-solid fa-print"></i> הדפסה / שמירה כ-PDF</button>
+    </div>
+
+    <div class="wb-sheet">
+      <div class="wb-brandline">
+        <div class="wb-mark" id="wbMark"></div>
+        <div class="who">
+          <b id="wbName"></b>
+          <span id="wbRole"></span>
+        </div>
+      </div>
+
+      <h1 class="wb-h1">חוברת עבודה אישית</h1>
+      <p class="wb-lessonline">מלווה את השיעור: <b id="wbLesson"></b></p>
+      <p class="wb-intro" id="wbIntro"></p>
+
+      <div id="wbSections"></div>
+
+      <div class="wb-foot">
+        <span id="wbFootName"></span>
+        <span>נבנה על ידי מנוע העסק האטומי · חוברת הדגמה</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="content.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var C = window.CONTENT || {};
+      var lessons = C.lessons || [];
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      var m = new RegExp('[?&]id=([^&]*)').exec(window.location.search);
+      var slug = m ? decodeURIComponent(m[1]) : null;
+      var lesson = lessons.filter(function (l) { return l.slug === slug; })[0] ||
+                   lessons.filter(function (l) { return l.workbook; })[0];
+      var p = C.profile || {}, b = C.brand || {};
+
+      document.title = 'חוברת עבודה · ' + (p.name || '');
+      document.getElementById('wbMark').textContent = b.logoMark || (p.name || '')[0] || '';
+      document.getElementById('wbName').textContent = p.name || '';
+      document.getElementById('wbRole').textContent = p.title || '';
+      document.getElementById('wbFootName').textContent = (p.name || '') + (b.portalName ? ' · ' + b.portalName : '');
+
+      if (!lesson || !lesson.workbook) {
+        document.getElementById('wbIntro').textContent = 'החוברת לשיעור הזה תעלה בקרוב.';
+        return;
+      }
+      document.getElementById('wbBack').href = 'lesson.html?id=' + encodeURIComponent(lesson.slug) + '#workbook';
+      document.getElementById('wbLesson').textContent = lesson.title;
+      document.getElementById('wbIntro').textContent = lesson.workbook.intro || '';
+
+      var host = document.getElementById('wbSections');
+      host.innerHTML = (lesson.workbook.sections || []).map(function (sec, i) {
+        var lines = '';
+        var n = (sec.exercise && sec.exercise.lines) || 4;
+        for (var j = 0; j < n; j++) lines += '<div class="wb-ex__line"></div>';
+        return '' +
+          '<section class="wb-sec">' +
+          '  <div class="wb-sec__head"><span class="wb-sec__n">' + (i + 1) + '</span><h2 class="wb-sec__t">' + esc(sec.title) + '</h2></div>' +
+          (sec.body ? '  <p class="wb-sec__body">' + esc(sec.body) + '</p>' : '') +
+          (sec.exercise ? '' +
+          '  <div class="wb-ex">' +
+          '    <div class="wb-ex__label"><i class="fa-solid fa-pen-to-square"></i> תרגיל ליישום</div>' +
+          '    <p class="wb-ex__prompt">' + esc(sec.exercise.prompt) + '</p>' +
+          '    ' + lines +
+          '  </div>' : '') +
+          '</section>';
+      }).join('');
+    })();
+  </script>
+  <script src="js/session-guard.js" defer></script>
+  <script src="js/marketing-tools.js" defer></script>
+  <script src="/js/pwa-register.js" defer></script>
+  <script src="/js/install-prompt.js" defer></script>
+</body>
+</html>

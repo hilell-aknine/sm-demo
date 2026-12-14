@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <script src="portal.config.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>דשבורד ניהול</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <script>
+    /* theme before first paint: saved choice, else dark (the portal's native look) */
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("admin_live_theme"); } catch (e) {}
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="brand.css" />
+  <link rel="stylesheet" href="css/admin-live.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-client.js"></script>
+</head>
+<body>
+
+  <!-- ========== GATE: shown until the server confirms admin ========== -->
+  <div class="al-gate" id="alGate" aria-live="polite">
+    <div class="al-gate__card">
+      <div class="al-gate__mark" id="gateMark"><i class="fa-solid fa-shield-halved"></i></div>
+      <h1 class="al-gate__title" id="gateTitle">מאמתים הרשאות</h1>
+      <p class="al-gate__text" id="gateText">רק רגע, בודקים שיש לך גישה לדשבורד.</p>
+      <div class="al-gate__spinner" id="gateSpinner" aria-hidden="true"></div>
+      <div class="al-gate__actions" id="gateActions"></div>
+    </div>
+  </div>
+
+  <div class="al-scrim" id="alScrim"></div>
+
+  <div class="al-shell" id="alShell" hidden>
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="al-side" id="alSide" aria-label="ניווט ראשי">
+      <div class="al-brand">
+        <div class="al-brand__mark" id="brandMark"></div>
+        <div class="al-brand__text">
+          <span class="al-brand__name" id="brandName">הפורטל</span>
+          <span class="al-brand__sub">מרכז הניהול</span>
+        </div>
+      </div>
+
+      <nav class="al-nav">
+        <button class="al-nav__item is-active" data-view="overview"><i class="fa-solid fa-chart-pie"></i><span>סקירה כללית</span></button>
+        <button class="al-nav__item" data-view="students"><i class="fa-solid fa-user-graduate"></i><span>תלמידים</span><em class="al-nav__count" id="navStudents"></em></button>
+        <button class="al-nav__item" data-view="lessons"><i class="fa-solid fa-book-open"></i><span>שיעורים</span></button>
+        <button class="al-nav__item" data-view="leads"><i class="fa-solid fa-inbox"></i><span>לידים</span><em class="al-nav__count al-nav__count--hot" id="navLeads"></em></button>
+        <button class="al-nav__item" data-view="settings"><i class="fa-solid fa-sliders"></i><span>הגדרות וייצוא</span></button>
+      </nav>
+
+      <div class="al-side__foot">
+        <div class="al-user">
+          <span class="al-user__av"><i class="fa-solid fa-user-shield"></i></span>
+          <span class="al-user__meta">
+            <span class="al-user__name">מנהל/ת</span>
+            <span class="al-user__mail" id="userMail" dir="ltr"></span>
+          </span>
+        </div>
+        <div class="al-side__btns">
+          <button class="al-icon-btn" id="themeToggle" type="button" aria-label="החלפת מצב תצוגה" title="מצב בהיר / כהה"><i class="fa-solid fa-circle-half-stroke"></i></button>
+          <button class="al-icon-btn" id="logoutBtn" type="button" aria-label="התנתקות" title="התנתקות"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ========== MAIN ========== -->
+    <main class="al-main" id="alMain">
+      <header class="al-top">
+        <button class="al-icon-btn al-top__menu" id="menuBtn" type="button" aria-label="פתיחת תפריט"><i class="fa-solid fa-bars"></i></button>
+        <div class="al-top__title">
+          <h1 id="viewTitle">סקירה כללית</h1>
+          <p id="viewSub">תמונת מצב של הפורטל</p>
+        </div>
+        <span class="al-pill" id="modePill" hidden><span class="al-pill__dot"></span>נתוני הדגמה</span>
+        <button class="al-btn al-btn--ghost al-top__refresh" id="refreshBtn" type="button"><i class="fa-solid fa-rotate"></i><span>רענון</span></button>
+      </header>
+
+      <div class="al-banner" id="alBanner" hidden></div>
+
+      <!-- OVERVIEW -->
+      <section class="al-view is-active" id="view-overview" aria-labelledby="viewTitle">
+        <div class="al-kpis" id="ovKpis"></div>
+        <div class="al-grid-2">
+          <article class="al-card">
+            <header class="al-card__head"><h2>פעילות ב-14 הימים האחרונים</h2><span class="al-hint">שיעורים שהושלמו ביום</span></header>
+            <div id="ovActivity"></div>
+          </article>
+          <article class="al-card">
+            <header class="al-card__head"><h2>לידים אחרונים</h2><button class="al-link" data-goto="leads" type="button">לכל הלידים</button></header>
+            <div id="ovLeads"></div>
+          </article>
+        </div>
+        <div class="al-grid-2">
+          <article class="al-card">
+            <header class="al-card__head"><h2>השיעורים הנצפים ביותר</h2><button class="al-link" data-goto="lessons" type="button">לכל השיעורים</button></header>
+            <div id="ovTopLessons"></div>
+          </article>
+          <article class="al-card">
+            <header class="al-card__head"><h2>הצטרפו לאחרונה</h2><button class="al-link" data-goto="students" type="button">לכל התלמידים</button></header>
+            <div id="ovSignups"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- STUDENTS -->
+      <section class="al-view" id="view-students">
+        <div class="al-toolbar">
+          <label class="al-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="stSearch" placeholder="חיפוש לפי שם, טלפון או מייל" autocomplete="off" /></label>
+          <select class="al-select" id="stRole" aria-label="סינון לפי תפקיד">
+            <option value="">כל התפקידים</option>
+          </select>
+          <select class="al-select" id="stSort" aria-label="מיון">
+            <option value="activity">פעילות אחרונה</option>
+            <option value="progress">התקדמות</option>
+            <option value="joined">תאריך הצטרפות</option>
+            <option value="name">שם</option>
+          </select>
+        </div>
+        <p class="al-count" id="stCount"></p>
+        <div class="al-table-wrap"><table class="al-table" id="stTable">
+          <thead><tr><th>שם</th><th>תפקיד</th><th>התקדמות</th><th>פעילות אחרונה</th><th>הצטרפות</th><th class="al-th-act"><span class="al-sr">פעולות</span></th></tr></thead>
+          <tbody id="stBody"></tbody>
+        </table></div>
+      </section>
+
+      <!-- LESSONS -->
+      <section class="al-view" id="view-lessons">
+        <div class="al-kpis al-kpis--3" id="lsSummary"></div>
+        <div class="al-table-wrap"><table class="al-table" id="lsTable">
+          <thead><tr><th>#</th><th>שיעור</th><th>שיעור השלמה</th><th>השלימו</th><th>התחילו</th><th>זמן צפייה ממוצע</th></tr></thead>
+          <tbody id="lsBody"></tbody>
+        </table></div>
+      </section>
+
+      <!-- LEADS -->
+      <section class="al-view" id="view-leads">
+        <div class="al-toolbar">
+          <div class="al-seg" id="ldFilter" role="tablist" aria-label="סינון לפי סטטוס">
+            <button class="al-seg__btn is-active" data-status="" role="tab">הכל</button>
+            <button class="al-seg__btn" data-status="new" role="tab">חדשים</button>
+            <button class="al-seg__btn" data-status="contacted" role="tab">בטיפול</button>
+            <button class="al-seg__btn" data-status="handled" role="tab">טופלו</button>
+          </div>
+          <label class="al-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="ldSearch" placeholder="חיפוש ליד" autocomplete="off" /></label>
+        </div>
+        <p class="al-count" id="ldCount"></p>
+        <div class="al-table-wrap"><table class="al-table" id="ldTable">
+          <thead><tr><th>שם</th><th>פרטי קשר</th><th>מקור</th><th>סטטוס</th><th>התקבל</th><th class="al-th-act"><span class="al-sr">פעולות</span></th></tr></thead>
+          <tbody id="ldBody"></tbody>
+        </table></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="al-view" id="view-settings">
+        <div class="al-grid-2">
+          <article class="al-card">
+            <header class="al-card__head"><h2>פרטי הפורטל</h2></header>
+            <dl class="al-dl" id="setInfo"></dl>
+          </article>
+          <article class="al-card">
+            <header class="al-card__head"><h2>ייצוא נתונים</h2><span class="al-hint">קובץ CSV שנפתח באקסל ובגוגל שיטס</span></header>
+            <div class="al-export">
+              <button class="al-btn al-btn--ghost" data-export="students" type="button"><i class="fa-solid fa-user-graduate"></i>תלמידים והתקדמות</button>
+              <button class="al-btn al-btn--ghost" data-export="lessons" type="button"><i class="fa-solid fa-book-open"></i>סטטיסטיקת שיעורים</button>
+              <button class="al-btn al-btn--ghost" data-export="leads" type="button"><i class="fa-solid fa-inbox"></i>לידים</button>
+            </div>
+          </article>
+        </div>
+        <div class="al-grid-2">
+          <article class="al-card">
+            <header class="al-card__head"><h2>תצוגה</h2></header>
+            <div class="al-theme-pick" role="radiogroup" aria-label="מצב תצוגה">
+              <button class="al-theme-pick__opt" data-theme-set="dark" role="radio" type="button"><i class="fa-solid fa-moon"></i>כהה</button>
+              <button class="al-theme-pick__opt" data-theme-set="light" role="radio" type="button"><i class="fa-solid fa-sun"></i>בהיר</button>
+            </div>
+          </article>
+          <article class="al-card">
+            <header class="al-card__head"><h2>אבטחה</h2></header>
+            <ul class="al-bullets">
+              <li><i class="fa-solid fa-lock"></i>הגישה לדשבורד נבדקת בשרת לפי תפקיד המשתמש, לא לפי רשימה בדפדפן.</li>
+              <li><i class="fa-solid fa-clock"></i>התנתקות אוטומטית אחרי 15 דקות ללא פעילות.</li>
+              <li><i class="fa-solid fa-user-lock"></i>אי אפשר לשנות את התפקיד של החשבון שמחובר כרגע.</li>
+            </ul>
+            <div id="setDemo"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========== STUDENT DRAWER ========== -->
+  <aside class="al-drawer" id="alDrawer" aria-hidden="true" aria-labelledby="drTitle" role="dialog">
+    <header class="al-drawer__head">
+      <h2 id="drTitle">פרטי תלמיד/ה</h2>
+      <button class="al-icon-btn" id="drClose" type="button" aria-label="סגירה"><i class="fa-solid fa-xmark"></i></button>
+    </header>
+    <div class="al-drawer__body" id="drBody"></div>
+  </aside>
+
+  <!-- ========== CONFIRM DIALOG ========== -->
+  <div class="al-modal" id="alModal" aria-hidden="true">
+    <div class="al-modal__box" role="alertdialog" aria-labelledby="mdTitle" aria-describedby="mdText">
+      <div class="al-modal__icon" id="mdIcon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h3 id="mdTitle"></h3>
+      <p id="mdText"></p>
+      <div class="al-modal__actions">
+        <button class="al-btn al-btn--danger" id="mdOk" type="button">אישור</button>
+        <button class="al-btn al-btn--ghost" id="mdCancel" type="button">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="al-toasts" id="alToasts" aria-live="polite"></div>
+
+  <script src="content.js"></script>
+  <script src="js/admin-demo-fixture.js"></script>
+  <script src="js/admin-data.js"></script>
+  <script src="js/admin-views.js"></script>
+  <script src="js/session-guard.js" defer></script>
+  <script src="js/marketing-tools.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <meta charset="UTF-8" />
+  <script src="portal.config.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- הכותרת נדרסת ב-JS מ-window.CONTENT -->
+  <title>שיעור · פורטל הלמידה</title>
+  <meta name="description" content="עמוד שיעור: וידאו, סיכום, מורה AI, חוברת עבודה ומשחק תרגול." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="brand.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/gate.js"></script>
+  <script>PortalGate.guardPage();</script>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="stylesheet" href="/css/install-prompt.css">
+</head>
+<body class="view-player">
+
+<div class="frame">
+  <div class="atmos" aria-hidden="true">
+    <div class="atmos__base"></div>
+    <div class="atmos__blob atmos__blob--a"></div>
+    <div class="atmos__blob atmos__blob--b"></div>
+    <div class="atmos__blob atmos__blob--c"></div>
+    <div class="atmos__blob atmos__blob--d"></div>
+    <div class="atmos__grid"></div>
+    <div class="atmos__grain"></div>
+  </div>
+
+  <!-- ===== TOP BAR (זהה לבית) ===== -->
+  <header class="lms-hd">
+    <div class="lms-hd__right">
+      <a class="lms-hd__brand" href="index.html" aria-label="לוגו">
+        <span id="hdBrandMark" style="font-family:var(--font-display);color:var(--accent-gold-hover);font-size:1.35rem;font-weight:700;line-height:1;"></span>
+      </a>
+      <div class="lms-hd__course">
+        <span class="lms-hd__course-title" id="hdPortalName">פורטל הלמידה</span>
+        <span class="lms-hd__course-pill">
+          <i class="fa-solid fa-circle"></i>
+          <span id="hdName"></span>
+          <b id="hdRole"></b>
+        </span>
+      </div>
+    </div>
+
+    <div class="lms-hd__progress">
+      <div class="lms-hd__progress-bar"><span style="width:0%"></span></div>
+      <div class="lms-hd__progress-label">
+        <b id="hdLessonCount">0</b>
+        <span>שיעורים</span>
+      </div>
+    </div>
+
+    <div class="lms-hd__cta-wrap">
+      <span class="lms-hd__cta-eyebrow">חזרה</span>
+      <button class="lms-hd__cta" type="button" onclick="location.href='index.html'">
+        <span class="lms-hd__cta-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+        <span class="lms-hd__cta-label">לפורטל</span>
+      </button>
+    </div>
+
+    <div class="lms-hd__left">
+      <button class="lms-hd__icon lms-hd__hamburger" type="button" aria-label="תפריט" id="hdHamburger">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <a class="lms-hd__icon" href="index.html" aria-label="בית" title="בית"><i class="fa-solid fa-house"></i></a>
+    </div>
+  </header>
+
+  <div class="sb-scrim" id="sbScrim"></div>
+
+  <div class="lms-body">
+    <!-- SIDEBAR (זהה לבית) -->
+    <aside class="lms-sb" aria-label="ניווט הקורס">
+      <div class="lms-sb-prog">
+        <div class="lms-sb-prog__row">
+          <h3 class="lms-sb-prog__title">שיעורי העומק</h3>
+          <span class="lms-sb-prog__count" id="sbCount"></span>
+        </div>
+        <div class="lms-sb-prog__bar"><span style="width:0%"></span></div>
+        <div class="lms-sb-prog__pct">השיעור הנוכחי מסומן</div>
+      </div>
+
+      <label class="lms-sb-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" id="sbSearch" placeholder="חיפוש שיעור..." aria-label="חיפוש שיעור">
+      </label>
+
+      <div class="lms-sb__heading">תוכן הקורס</div>
+
+      <nav class="lms-sb-nav" id="sbNav"></nav>
+    </aside>
+
+    <!-- MAIN: נגן השיעור -->
+    <main class="lms-main">
+      <section class="lms-player">
+        <!-- שורת כותרת + ניווט שיעורים -->
+        <div class="lms-pl-bar">
+          <button class="lms-pl-bar__back" type="button" onclick="location.href='index.html'" aria-label="חזרה לפורטל" title="חזרה">
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+          <div class="lms-pl-bar__title">
+            <h1 class="lms-pl-bar__h" id="plTitle">טוען…</h1>
+            <div class="lms-pl-bar__sub"><b id="plModule">שיעור עומק</b> · <span id="plDuration"></span></div>
+          </div>
+          <div class="lms-pl-bar__nav">
+            <button class="lms-pl-bar__btn" type="button" id="plPrev"><i class="fa-solid fa-chevron-right"></i><span>הקודם</span></button>
+            <button class="lms-pl-bar__btn" type="button" id="plNext"><span>הבא</span><i class="fa-solid fa-chevron-left"></i></button>
+          </div>
+        </div>
+
+        <!-- נגן וידאו -->
+        <div class="lms-pl-video">
+          <iframe id="plVideo" title="נגן וידאו — שיעור" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+
+        <!-- פרקים בתוך השיעור (מוסתר אוטומטית כשאין chapters) -->
+        <div class="lms-ch" id="plChapters" hidden></div>
+
+        <!-- טאבים: סיכום · מורה AI · חוברת · תרגול -->
+        <div class="lms-tabs" role="tablist">
+          <button class="lms-tab is-active" data-tab="summary" role="tab" aria-selected="true"><i class="fa-solid fa-file-lines"></i><span>סיכום השיעור</span></button>
+          <button class="lms-tab" data-tab="ai" role="tab" aria-selected="false" id="tabAi"><i class="fa-solid fa-robot"></i><span>מורה AI</span></button>
+          <button class="lms-tab" data-tab="workbook" role="tab" aria-selected="false" id="tabWorkbook"><i class="fa-solid fa-book-open"></i><span>חוברת עבודה</span></button>
+          <button class="lms-tab lms-tab--gold" data-tab="game" role="tab" aria-selected="false" id="tabGame"><i class="fa-solid fa-gamepad"></i><span>משחק תרגול</span></button>
+        </div>
+
+        <!-- פאנל: סיכום השיעור -->
+        <div class="lms-tab-pane is-active" data-pane="summary">
+          <div class="lms-notes-card">
+            <div class="lms-notes-head">
+              <h3><i class="fa-solid fa-file-lines" style="color:var(--accent-gold-deep);margin-inline-end:.4rem;"></i>סיכום השיעור</h3>
+            </div>
+            <div id="summaryBody" style="color:var(--text-on-light-body);line-height:1.7;"></div>
+          </div>
+        </div>
+
+        <!-- פאנל: מורה AI -->
+        <div class="lms-tab-pane" data-pane="ai">
+          <div class="lms-ai-card">
+            <div class="lms-ai-head">
+              <div class="lms-ai-avatar"><i class="fa-solid fa-robot"></i></div>
+              <div class="lms-ai-head__info">
+                <h4 id="aiMentorName">מורה AI</h4>
+                <span class="lms-ai-status">מוכן לעזור</span>
+              </div>
+            </div>
+            <div class="lms-ai-msgs" id="aiMsgs">
+              <div class="lms-ai-empty" id="aiEmpty">
+                <div class="lms-ai-empty__icon"><i class="fa-solid fa-comments"></i></div>
+                <h3>יש שאלה על השיעור הזה?</h3>
+                <p id="aiEmptySub">אני מכיר את כל התוכן של השיעור ואשמח לעזור עם הסברים, דוגמאות ותרגול.</p>
+              </div>
+            </div>
+            <!-- שאלות מוצעות (מצב סטטי) -->
+            <div class="tpl-ai-chips" id="aiChips" hidden></div>
+            <div class="lms-ai-input">
+              <textarea id="aiInput" placeholder="כתיבת שאלה על השיעור..." rows="1" aria-label="הקלדת הודעה"></textarea>
+              <button id="aiSendBtn" type="button" aria-label="שליחה"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- פאנל: חוברת עבודה -->
+        <div class="lms-tab-pane" data-pane="workbook">
+          <div class="lms-notes-card">
+            <div class="lms-notes-head">
+              <h3><i class="fa-solid fa-book-open" style="color:var(--accent-gold-deep);margin-inline-end:.4rem;"></i>חוברת העבודה של השיעור</h3>
+            </div>
+            <div id="workbookBody" style="color:var(--text-on-light-body);line-height:1.7;"></div>
+          </div>
+        </div>
+
+        <!-- פאנל: משחק תרגול -->
+        <div class="lms-tab-pane" data-pane="game">
+          <div id="gameMount"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ניווט תחתון — מובייל בלבד -->
+  <nav class="lms-bnav" aria-label="ניווט תחתון">
+    <a class="lms-bnav__btn" href="index.html">
+      <i class="fa-solid fa-house"></i>
+      <span>בית</span>
+    </a>
+    <button class="lms-bnav__btn" type="button" id="bnavLessons">
+      <i class="fa-solid fa-list-check"></i>
+      <span>שיעורים</span>
+    </button>
+    <button class="lms-bnav__btn" type="button" id="bnavAi">
+      <i class="fa-solid fa-robot"></i>
+      <span>מורה AI</span>
+    </button>
+  </nav>
+</div>
+
+  <!-- טעינה לפי החוזה: content.js → הזרקות → game.js → lesson.js -->
+  <script src="content.js"></script>
+  <script src="content-transcripts.js"></script>
+  <script src="content-summaries.js"></script>
+  <script src="content-games.js"></script>
+  <script src="game.js" defer></script>
+  <script src="lesson.js" defer></script>
+  <script src="js/session-guard.js" defer></script>
+  <script src="js/marketing-tools.js" defer></script>
+  <script src="/js/pwa-register.js" defer></script>
+  <script src="/js/install-prompt.js" defer></script>
+</body>
+</html>
