@@ -137,7 +137,7 @@
     return h('footer', { class: 'sm-footer' },
       h('div', { class: 'sm-wrap' },
         h('span', { text: '© Sound Master · אולפני TLV TV' }),
-        h('a', { href: CFG.privacyPolicyUrl || '/privacy-policy.html', text: 'מדיניות פרטיות' })));
+        CFG.privacyPolicyUrl ? h('a', { href: CFG.privacyPolicyUrl, text: 'מדיניות פרטיות' }) : null));
   }
 
   function mountShell(active, mode) {
@@ -226,6 +226,22 @@
       pct ? h('div', { class: 'sm-card__bar', 'aria-hidden': 'true' }, h('span', { style: 'width:' + pct + '%' })) : null);
   }
 
+  /* ---------------- פס כל הקורסים: נראה במסך הראשון (דניאל, 14.12: "לא הבנתי איך רואים את כל הקורסים") ---------------- */
+  function courseStrip(courses) {
+    return h('nav', { class: 'sm-strip', 'aria-label': 'כל הקורסים' },
+      h('div', { class: 'sm-wrap' },
+        h('div', { class: 'sm-strip__head' },
+          h('span', { class: 'sm-strip__title', text: 'כל הקורסים' }),
+          h('span', { class: 'sm-strip__count', text: courses.length + ' קורסים' })),
+        h('div', { class: 'sm-strip__row' }, courses.map(function (c) {
+          return h('a', { class: 'sm-chip', href: courseUrl(c) },
+            paintArt(h('span', { class: 'sm-chip__art', 'aria-hidden': 'true' }), c),
+            h('span', { class: 'sm-chip__txt' },
+              h('span', { class: 'sm-chip__name', text: c.instructor_name || c.title }),
+              h('span', { class: 'sm-chip__meta', text: lessonsLabel(c.lessonCount || 0) })));
+        }))));
+  }
+
   function skeletonRow(n) {
     var row = h('div', { class: 'sm-row', 'aria-hidden': 'true' });
     for (var i = 0; i < n; i++) row.appendChild(h('div', { class: 'sm-skel', style: 'aspect-ratio:3/4' }));
@@ -250,7 +266,10 @@
       }
 
       var feat = courses[0];
-      main.appendChild(hero(feat, {
+      var top = h('div', { class: 'sm-top' });
+      main.appendChild(top);
+      if (courses.length > 1) top.appendChild(courseStrip(courses));
+      top.appendChild(hero(feat, {
         eyebrow: 'קורס מומלץ · ' + (feat.category || ''),
         isPageTitle: true,
         actions: [
@@ -431,6 +450,8 @@
               drawList();
             }
           });
+        } else if (mode === 'fixture' && lesson.local_src && w.SMPlayer) {
+          w.SMPlayer.mountLocal(playerEl, lesson);
         } else {
           playerEl.appendChild(h('div', { class: 'sm-player-placeholder', text: 'כאן יוצג הנגן המוגן: סרטון חתום מהשרת, סימן מים והמשך מאיפה שעצרתם.' }));
         }

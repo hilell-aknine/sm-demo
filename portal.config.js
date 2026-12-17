@@ -47,5 +47,5 @@ window.PORTAL_CONFIG = {
     "loginMode": "magic-link",
     "idleMinutes": 15
   },
-  "privacyPolicyUrl": "/privacy-policy.html"
+  "privacyPolicyUrl": ""
 };
